@@ -1,7 +1,40 @@
 {
-  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  // Eingebettete Settings aus @vue/tsconfig (tsconfig.json + tsconfig.dom.json).
+  // Direktes Erweitern via "extends": "@vue/tsconfig/tsconfig.dom.json" schlägt
+  // in TypeScript >= 5.9 fehl, da das Paket kein "exports"-Feld besitzt.
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+
+    // --- DOM-Umgebung (aus @vue/tsconfig/tsconfig.dom.json) ---
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+
+    // --- Modul-System (aus @vue/tsconfig/tsconfig.json) ---
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+
+    // --- Vue-spezifisch ---
+    "jsx": "preserve",
+    "jsxImportSource": "vue",
+
+    // --- Striktheit ---
+    "strict": true,
+    "noImplicitThis": true,
+    "verbatimModuleSyntax": true,
+
+    // --- Build ---
+    "target": "ESNext",
+    "noEmit": true,
+    "useDefineForClassFields": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "libReplacement": false,
+    "skipLibCheck": true,
+
+    // --- Pfad-Aliase ---
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]

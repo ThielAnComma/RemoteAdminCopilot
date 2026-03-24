@@ -221,7 +221,7 @@ Alternativ kann ein PowerShell-Skript `dist/` per `Robocopy` in ein separates II
   - Kein eigenes Virtual Directory nötig – Vue-App als statischer Unterordner unter bestehendem `/InfoneaCubeServer/`
   - Build-Output: `D:\tfs\_Releases\Cube\R49\HF Dev\runtime\virtual directory\remoteadmin\`
   - Erreichbar unter: `https://nbthielan04.comma-soft.net/InfoneaCubeServer/remoteadmin/`
-- [ ] Windows Auth im IIS für das Virtual Directory aktivieren
+- [x] Windows Auth im IIS für das Virtual Directory aktivieren
 
 ### Phase 2 – Datenzugriff
 - [ ] `soapClient.ts` implementieren (Axios, `withCredentials: true`, SOAP 1.1 Envelope)

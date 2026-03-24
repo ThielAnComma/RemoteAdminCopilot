@@ -224,14 +224,14 @@ Alternativ kann ein PowerShell-Skript `dist/` per `Robocopy` in ein separates II
 - [x] Windows Auth im IIS für das Virtual Directory aktivieren
 
 ### Phase 2 – Datenzugriff
-- [ ] `soapClient.ts` implementieren (Axios, `withCredentials: true`, SOAP 1.1 Envelope)
-- [ ] `multiCubeApi.ts`: `getMultiCubeConfig()` via HTTP POST
-- [ ] `multiCubeParser.ts`: XML-Antwort → TypeScript-Modelle (DOMParser, alle 3 Verbindungstypen)
-- [ ] `multiCubeStore.ts`: Pinia Store mit `load()`, `addCube()`, `removeCube()`, `addAssociation()` etc.
+- [x] `soapClient.ts` implementieren (Axios, `withCredentials: true`, SOAP 1.1 Envelope)
+- [x] `multiCubeApi.ts`: `getMultiCubeConfig()` via HTTP POST
+- [x] `multiCubeParser.ts`: XML-Antwort → TypeScript-Modelle (DOMParser, alle 3 Verbindungstypen)
+- [x] `multiCubeStore.ts`: Pinia Store mit `load()`, `addCube()`, `removeCube()`, `addAssociation()` etc.
 
 ### Phase 3 – Schreib-Operationen
-- [ ] `xmlBuilder.ts`: `McsEditOperation`-Subtypen → XML-Strings
-- [ ] `multiCubeApi.ts`: `editMultiCubeConfig(operations[])` via SOAP 1.1
+- [x] `xmlBuilder.ts`: `McsEditOperation`-Subtypen → XML-Strings
+- [x] `multiCubeApi.ts`: `editMultiCubeConfig(operations[])` via SOAP 1.1
 
 ### Phase 4 – UI: Datenräume
 - [ ] `DataSpacesView.vue`: Vuetify `v-data-table` mit allen Cubes

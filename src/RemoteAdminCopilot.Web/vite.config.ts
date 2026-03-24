@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir:
         mode === 'production'
-          ? 'D:/tfs/_Releases/Cube/R49/HF Dev/runtime/virtual directory/remoteadmin'
+          ? (env.VITE_BUILD_OUTDIR || 'dist')
           : 'dist',
       emptyOutDir: true,
       // Source Maps für einfacheres Debugging im Intranet

@@ -94,6 +94,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { useMultiCubeStore } from '@/stores/multiCubeStore'
 import type { CubeDefinition, CubeDetails, DefinitionScope } from '@/models'
 
 const SCOPE_OPTIONS: DefinitionScope[] = ['System', 'Private', 'Shared']
@@ -172,7 +173,7 @@ watch(
 
 // ── Methods ─────────────────────────────────────────────────────────────────
 
-import { useMultiCubeStore } from '@/stores/multiCubeStore'
+
 const store = useMultiCubeStore()
 
 async function save() {

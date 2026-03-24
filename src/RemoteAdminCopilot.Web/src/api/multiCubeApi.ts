@@ -1,6 +1,6 @@
 import { httpPost, httpPostForCube, soapPost, soapPostForCube } from './soapClient'
 import { parseMultiCubeConfig } from '@/parser/multiCubeParser'
-import { buildEditBody } from './xmlBuilder'
+import { buildEditBody, esc } from './xmlBuilder'
 import type { MultiCubeConfig, CubeDetails } from '@/models'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -70,7 +70,6 @@ export async function setCubeConfiguration(
   displayName: string | null,
   description: string | null,
 ): Promise<void> {
-  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const tag = (name: string, value: string | null) =>
     value != null ? `<${name}>${esc(value)}</${name}>` : `<${name}/>`
 

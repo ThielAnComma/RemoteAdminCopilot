@@ -6,6 +6,11 @@ import axios, { type AxiosResponse } from 'axios'
  */
 const SOAP_BASE_URL = import.meta.env.VITE_SOAP_BASE_URL as string
 
+// FIX-07: Startup-Check – verhindert kryptische Fehler bei fehlender Konfiguration
+if (!SOAP_BASE_URL) {
+  throw new Error('[soapClient] VITE_SOAP_BASE_URL ist nicht konfiguriert. Bitte .env prüfen.')
+}
+
 const SOAP_NAMESPACE = 'http://www.comma-soft.com/CubeServer/Mapper'
 
 /**
@@ -16,6 +21,15 @@ const SOAP_NAMESPACE = 'http://www.comma-soft.com/CubeServer/Mapper'
  */
 const axiosInstance = axios.create({
   baseURL: SOAP_BASE_URL,
+  withCredentials: true,
+})
+
+/**
+ * FIX-06: Separate Axios-Instanz für cube-spezifische Calls (ohne feste baseURL).
+ * Verwendet withCredentials wie axiosInstance, ist aber nicht an SOAP_BASE_URL gebunden.
+ * Spatere Interceptor-Erweiterungen gelten damit auch für Cube-Calls.
+ */
+const cubeAxiosInstance = axios.create({
   withCredentials: true,
 })
 
@@ -76,11 +90,10 @@ export async function httpPostForCube(cubeName: string, methodName: string): Pro
     /adminservice\.asmx$/i,
     `${encodeURIComponent(cubeName)}/adminservice.asmx`,
   )
-  const response: AxiosResponse<string> = await axios.post(
+  const response: AxiosResponse<string> = await cubeAxiosInstance.post(
     `${cubeBase}/${methodName}`,
     '',
     {
-      withCredentials: true,
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       responseType: 'text',
     },
@@ -97,8 +110,7 @@ export async function soapPostForCube(cubeName: string, action: string, bodyXml:
     `${encodeURIComponent(cubeName)}/adminservice.asmx`,
   )
   const envelope = buildEnvelope(bodyXml)
-  const response: AxiosResponse<string> = await axios.post(cubeBase, envelope, {
-    withCredentials: true,
+  const response: AxiosResponse<string> = await cubeAxiosInstance.post(cubeBase, envelope, {
     headers: {
       'Content-Type': 'text/xml; charset=utf-8',
       SOAPAction: `"${SOAP_NAMESPACE}/${action}"`,

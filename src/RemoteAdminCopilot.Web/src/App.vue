@@ -4,7 +4,7 @@
     <!-- ── App-Bar (INFONEA® Horizon Navy-Header) ─────────────────────────── -->
     <v-app-bar
       elevation="0"
-      color="#051738"
+      :color="horizonColors.headerBg"
       height="40"
       class="ra-appbar"
     >
@@ -25,7 +25,7 @@
     <v-navigation-drawer
       permanent
       theme="infoneaDark"
-      color="#3c3c3e"
+      :color="horizonColors.sidebarBg"
       width="220"
     >
       <!-- Drawer-Kopf: App-Icon + Name -->
@@ -46,7 +46,7 @@
           title="Datenräume"
           value="dataspaces"
           :to="{ name: 'dataspaces' }"
-          active-color="#1C9FDD"
+          :active-color="horizonColors.accent"
           rounded="lg"
         />
         <v-list-item
@@ -54,7 +54,7 @@
           title="Verbindungen"
           value="connections"
           :to="{ name: 'connections' }"
-          active-color="#1C9FDD"
+          :active-color="horizonColors.accent"
           rounded="lg"
         />
       </v-list>
@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-// Leer – App.vue ist nur das Shell-Layout
+import { horizonColors } from '@/plugins/vuetify'
 </script>
 
 <style>
@@ -79,7 +79,7 @@
 .ra-appbar .v-toolbar__content {
   background-image: url('/applicationHeaderBackgroundRight.png');
   background-position: right top;
-  background-size: 640px 425px;
+  background-size: auto 100%; /* responsiv: Breite proportional zur 40px-Höhe */
   background-repeat: no-repeat;
 }
 </style>

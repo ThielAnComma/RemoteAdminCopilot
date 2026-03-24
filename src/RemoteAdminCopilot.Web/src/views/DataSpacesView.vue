@@ -62,16 +62,28 @@
         density="comfortable"
         hover
       >
-        <!-- Anzeigename column: dash when empty -->
+        <!-- Anzeigename column: Skeleton während Details laden, sonst Wert oder Strich -->
         <template #item.displayName="{ item }">
-          <span v-if="item.displayName" class="text-body-2">{{ item.displayName }}</span>
+          <v-skeleton-loader
+            v-if="store.loadingDetails"
+            type="text"
+            width="100"
+            class="my-0"
+          />
+          <span v-else-if="item.displayName" class="text-body-2">{{ item.displayName }}</span>
           <span v-else class="text-medium-emphasis">—</span>
         </template>
 
-        <!-- Beschreibung column: truncated, dash when empty -->
+        <!-- Beschreibung column: Skeleton während Details laden, sonst Wert oder Strich -->
         <template #item.description="{ item }">
+          <v-skeleton-loader
+            v-if="store.loadingDetails"
+            type="text"
+            width="180"
+            class="my-0"
+          />
           <span
-            v-if="item.description"
+            v-else-if="item.description"
             class="text-body-2 text-truncate d-inline-block"
             style="max-width: 260px"
             :title="item.description"
@@ -260,7 +272,7 @@ async function executeDelete() {
 // ── Error handling ────────────────────────────────────────────────────────────
 
 function clearError() {
-  store.error = null
+  store.clearError()
 }
 
 // ── Snackbar ─────────────────────────────────────────────────────────────────

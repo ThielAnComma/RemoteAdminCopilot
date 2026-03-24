@@ -182,8 +182,8 @@ function buildUserDataXml(userData: { name: string; valueAsString: string | null
     .join('\n  ')
 }
 
-/** XML-Sonderzeichen escapen */
-function esc(value: string): string {
+/** XML-Sonderzeichen escapen (alle 5 XML-Sonderzeichen: & < > " ') */
+export function esc(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

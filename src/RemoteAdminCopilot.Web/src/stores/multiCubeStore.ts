@@ -29,6 +29,8 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
   const saving      = ref(false)
   const error       = ref<string | null>(null)
   const cubeDetails = ref<Record<string, CubeDetails>>({})
+  /** Zeigt an, dass GetCubeConfiguration-Requests im Hintergrund laufen. */
+  const loadingDetails = ref(false)
 
   // ─── Getters ──────────────────────────────────────────────────────────────
 
@@ -89,25 +91,36 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     }
   }
 
-  /** Lädt Anzeigename + Beschreibung aller Cubes parallel nach. */
+  /** Lädt Anzeigename + Beschreibung aller Cubes in Chunks von max. 5 parallelen Requests. */
   async function loadCubeDetails(): Promise<void> {
     const names = config.value?.cubes.map(c => c.name) ?? []
     if (names.length === 0) return
-    const settled = await Promise.allSettled(
-      names.map(async name => {
-        const details = await getCubeConfiguration(name)
-        return { name, details } as const
-      }),
-    )
+
+    const CHUNK_SIZE = 5
+    loadingDetails.value = true
     const map: Record<string, CubeDetails> = {}
-    for (const r of settled) {
-      if (r.status === 'fulfilled') {
-        map[r.value.name] = r.value.details
-      } else {
-        console.warn('[multiCubeStore] getCubeConfiguration fehlgeschlagen:', r.reason)
+
+    try {
+      for (let i = 0; i < names.length; i += CHUNK_SIZE) {
+        const chunk = names.slice(i, i + CHUNK_SIZE)
+        const settled = await Promise.allSettled(
+          chunk.map(async name => {
+            const details = await getCubeConfiguration(name)
+            return { name, details } as const
+          }),
+        )
+        for (const r of settled) {
+          if (r.status === 'fulfilled') {
+            map[r.value.name] = r.value.details
+          } else {
+            console.warn('[multiCubeStore] getCubeConfiguration fehlgeschlagen:', r.reason)
+          }
+        }
       }
+    } finally {
+      cubeDetails.value = map
+      loadingDetails.value = false
     }
-    cubeDetails.value = map
   }
 
   /** Lädt die Konfiguration neu (z.B. nach einer Schreiboperation). */
@@ -217,6 +230,10 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     return String(e)
   }
 
+  function clearError(): void {
+    error.value = null
+  }
+
   // ─── Rückgabe ─────────────────────────────────────────────────────────────
 
   return {
@@ -226,6 +243,7 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     saving,
     error,
     cubeDetails,
+    loadingDetails,
     // Getters
     cubes,
     physicalAssociations,
@@ -239,6 +257,7 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     addCube,
     removeCube,
     updateCubeDetails,
+    clearError,
     addAssociation,
     removePhysicalAssociation,
     removeAssociation,

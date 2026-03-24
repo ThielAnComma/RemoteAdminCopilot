@@ -8,6 +8,9 @@ import vuetify from './plugins/vuetify'
 // Material Design Icons
 import '@mdi/font/css/materialdesignicons.css'
 
+// INFONEA® Horizon-Design: Globale Styles (Font, Overrides)
+import './styles/global.css'
+
 const app = createApp(App)
 
 app.use(createPinia())

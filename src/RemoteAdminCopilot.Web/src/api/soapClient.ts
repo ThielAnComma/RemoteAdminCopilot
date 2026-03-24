@@ -1,0 +1,101 @@
+import axios, { type AxiosResponse } from 'axios'
+
+/**
+ * Basis-URL des AdminService aus der Umgebungsvariable.
+ * Wird zur Build-Zeit von Vite statisch eingesetzt.
+ */
+const SOAP_BASE_URL = import.meta.env.VITE_SOAP_BASE_URL as string
+
+const SOAP_NAMESPACE = 'http://www.comma-soft.com/CubeServer/Mapper'
+
+/**
+ * Axios-Instanz für alle Calls zum AdminService.
+ *
+ * withCredentials: true  → Browser sendet automatisch NTLM/Kerberos-Credentials
+ *                           (gleiche Origin im IIS → kein CORS-Problem)
+ */
+const axiosInstance = axios.create({
+  baseURL: SOAP_BASE_URL,
+  withCredentials: true,
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HTTP POST (parameterlose Methoden, kein SOAP-Envelope nötig)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Ruft eine parameterlose ASMX-Methode über den HTTP-POST-Endpunkt auf.
+ * Antwort: XML-Dokument (DOMParser).
+ */
+export async function httpPost(methodName: string): Promise<Document> {
+  const response: AxiosResponse<string> = await axiosInstance.post(
+    `/${methodName}`,
+    '',
+    {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      responseType: 'text',
+    },
+  )
+  return parseXml(response.data)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SOAP 1.1 (für Methoden mit komplexen Parametern)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Baut einen SOAP 1.1 Envelope und sendet ihn an den ASMX-Endpunkt.
+ *
+ * @param action  – SOAPAction-Header-Wert (Methodenname)
+ * @param bodyXml – Inhalt des <soap:Body> als XML-String
+ * @returns geparster XML-Response
+ */
+export async function soapPost(action: string, bodyXml: string): Promise<Document> {
+  const envelope = buildEnvelope(bodyXml)
+
+  const response: AxiosResponse<string> = await axiosInstance.post('', envelope, {
+    headers: {
+      'Content-Type': 'text/xml; charset=utf-8',
+      SOAPAction: `"${SOAP_NAMESPACE}/${action}"`,
+    },
+    responseType: 'text',
+  })
+
+  const doc = parseXml(response.data)
+  checkSoapFault(doc)
+  return doc
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Hilfsfunktionen
+// ─────────────────────────────────────────────────────────────────────────────
+
+function buildEnvelope(bodyXml: string): string {
+  return `<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope
+  xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    ${bodyXml}
+  </soap:Body>
+</soap:Envelope>`
+}
+
+function parseXml(text: string): Document {
+  const doc = new DOMParser().parseFromString(text, 'text/xml')
+  // Parserfehler werden als XML-Dokument mit <parsererror>-Element geliefert
+  const parseError = doc.querySelector('parsererror')
+  if (parseError) {
+    throw new Error(`XML-Parsefehler: ${parseError.textContent}`)
+  }
+  return doc
+}
+
+/** Prüft ob der SOAP-Response einen Fault enthält und wirft ggf. einen Fehler. */
+function checkSoapFault(doc: Document): void {
+  const fault = doc.querySelector('Fault')
+  if (!fault) return
+  const faultString = fault.querySelector('faultstring')?.textContent ?? 'Unbekannter SOAP-Fault'
+  throw new Error(`SOAP-Fault: ${faultString}`)
+}

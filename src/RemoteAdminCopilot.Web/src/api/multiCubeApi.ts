@@ -60,23 +60,13 @@ export async function getCubeConfiguration(cubeName: string): Promise<CubeDetail
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Aktualisiert Anzeigename und Beschreibung eines Datenraums via SetCubeConfiguration.
- *
- * SetCubeConfiguration erwartet ein vollständiges CubeConfiguration-Objekt.
- * Felder die nicht übergeben werden bleiben auf dem Server unverändert – wir
- * senden daher nur Name + DisplayName + Description.
- *
- * SOAP-Body:
- *   <SetCubeConfiguration xmlns="http://www.comma-soft.com/CubeServer/Mapper">
- *     <newConfiguration>
- *       <Name   xmlns="http://www.comma-soft.com/CubeServer/Types">...</Name>
- *       <DisplayName xmlns="...">...</DisplayName>
- *       <Description xmlns="...">...</Description>
- *     </newConfiguration>
- *   </SetCubeConfiguration>
+ * Aktualisiert editierbare Felder eines Datenraums via SetCubeConfiguration.
+ * Scope und NonListable können nur durch Remove+Add geändert werden und
+ * werden daher hier NICHT übergeben.
  */
 export async function setCubeConfiguration(
   cubeName: string,
+  owner: string | null,
   displayName: string | null,
   description: string | null,
 ): Promise<void> {
@@ -88,6 +78,7 @@ export async function setCubeConfiguration(
     <SetCubeConfiguration xmlns="http://www.comma-soft.com/CubeServer/Mapper">
       <newConfiguration>
         <Name>${esc(cubeName)}</Name>
+        ${tag('Owner', owner)}
         ${tag('DisplayName', displayName)}
         ${tag('Description', description)}
       </newConfiguration>

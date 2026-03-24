@@ -128,16 +128,17 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     await runEdit([buildMcsRemoveCube(cubeName, { silentlyIgnore })])
   }
 
-  /** Aktualisiert Anzeigename und Beschreibung eines Datenraums. */
+  /** Aktualisiert Owner, Anzeigename und Beschreibung eines Datenraums. */
   async function updateCubeDetails(
     cubeName: string,
+    owner: string | null,
     displayName: string | null,
     description: string | null,
   ): Promise<void> {
     saving.value = true
     error.value  = null
     try {
-      await setCubeConfiguration(cubeName, displayName, description)
+      await setCubeConfiguration(cubeName, owner, displayName, description)
       // Lokal sofort aktualisieren – kein vollständiger Reload nötig
       cubeDetails.value = {
         ...cubeDetails.value,

@@ -28,6 +28,9 @@
             label="Scope"
             :items="scopeItems"
             :rules="[rules.required]"
+            :disabled="isEditMode"
+            :hint="isEditMode ? 'Scope kann nach dem Anlegen nicht geändert werden' : undefined"
+            :persistent-hint="isEditMode"
             class="mb-2"
           />
 
@@ -42,7 +45,8 @@
           <v-checkbox
             v-model="form.nonListable"
             label="NonListable"
-            hint="Datenraum in Auflistungen verbergen"
+            :disabled="isEditMode"
+            :hint="isEditMode ? 'NonListable kann nach dem Anlegen nicht geändert werden' : 'Datenraum in Auflistungen verbergen'"
             persistent-hint
             density="comfortable"
           />
@@ -178,28 +182,11 @@ async function save() {
   saving.value = true
   try {
     if (isEditMode.value) {
-      // Strukturelle Felder (scope, owner, nonListable) geändert?
-      // Nur dann remove+re-add – das ist die einzige Möglichkeit diese zu ändern.
-      const structuralChanged =
-        form.value.scope !== props.cube!.scope ||
-        (form.value.owner || null) !== props.cube!.owner ||
-        form.value.nonListable !== props.cube!.nonListable
-
-      if (structuralChanged) {
-        await store.removeCube(form.value.name)
-        await store.addCube({
-          name:        form.value.name,
-          scope:       form.value.scope,
-          owner:       form.value.owner || null,
-          nonListable: form.value.nonListable,
-        })
-      }
-
-      // Anzeigename + Beschreibung immer via SetCubeConfiguration aktualisieren.
-      // Wird NACH dem strukturellen Edit aufgerufen, damit keine Race Condition
-      // mit dem runEdit-internen reloadConfig entsteht.
+      // Im Edit-Modus nur SetCubeConfiguration aufrufen.
+      // Scope und NonListable sind read-only (kein Remove+Add!).
       await store.updateCubeDetails(
         form.value.name,
+        form.value.owner || null,
         form.value.displayName || null,
         form.value.description || null,
       )

@@ -70,8 +70,6 @@ export async function soapPost(action: string, bodyXml: string): Promise<Documen
  * Ruft eine parameterlose ASMX-Methode für einen spezifischen Cube auf.
  * Die URL wird aus SOAP_BASE_URL abgeleitet, indem 'adminservice.asmx' durch
  * '{cubeName}/adminservice.asmx' ersetzt wird.
- *
- * Beispiel: .../InfoneaCubeServer/MyCube/adminservice.asmx/GetCubeConfiguration
  */
 export async function httpPostForCube(cubeName: string, methodName: string): Promise<Document> {
   const cubeBase = SOAP_BASE_URL.replace(
@@ -88,6 +86,28 @@ export async function httpPostForCube(cubeName: string, methodName: string): Pro
     },
   )
   return parseXml(response.data)
+}
+
+/**
+ * Sendet einen SOAP 1.1 Request an die cube-spezifische adminservice.asmx-URL.
+ */
+export async function soapPostForCube(cubeName: string, action: string, bodyXml: string): Promise<Document> {
+  const cubeBase = SOAP_BASE_URL.replace(
+    /adminservice\.asmx$/i,
+    `${encodeURIComponent(cubeName)}/adminservice.asmx`,
+  )
+  const envelope = buildEnvelope(bodyXml)
+  const response: AxiosResponse<string> = await axios.post(cubeBase, envelope, {
+    withCredentials: true,
+    headers: {
+      'Content-Type': 'text/xml; charset=utf-8',
+      SOAPAction: `"${SOAP_NAMESPACE}/${action}"`,
+    },
+    responseType: 'text',
+  })
+  const doc = parseXml(response.data)
+  checkSoapFault(doc)
+  return doc
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

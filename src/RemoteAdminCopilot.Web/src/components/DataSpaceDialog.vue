@@ -1,7 +1,7 @@
 <template>
   <v-dialog
     v-model="isOpen"
-    max-width="480"
+    max-width="520"
     persistent
     scrollable
   >
@@ -46,6 +46,29 @@
             persistent-hint
             density="comfortable"
           />
+
+          <!-- Anzeigename + Beschreibung: nur im Edit-Modus via SetCubeConfiguration -->
+          <template v-if="isEditMode">
+            <v-divider class="my-4" />
+            <p class="text-caption text-medium-emphasis mb-3">
+              Anzeigename und Beschreibung werden separat gespeichert (SetCubeConfiguration).
+            </p>
+            <v-text-field
+              v-model="form.displayName"
+              label="Anzeigename"
+              hint="Optionaler Anzeigename (überschreibt den technischen Namen in der UI)"
+              persistent-hint
+              class="mb-2"
+            />
+            <v-textarea
+              v-model="form.description"
+              label="Beschreibung"
+              hint="Optionale Beschreibung des Datenraums"
+              persistent-hint
+              rows="3"
+              auto-grow
+            />
+          </template>
         </v-form>
       </v-card-text>
 
@@ -67,7 +90,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import type { CubeDefinition, DefinitionScope } from '@/models'
+import type { CubeDefinition, CubeDetails, DefinitionScope } from '@/models'
 
 const SCOPE_OPTIONS: DefinitionScope[] = ['System', 'Private', 'Shared']
 const scopeItems = SCOPE_OPTIONS.map(s => ({ title: s, value: s }))
@@ -82,10 +105,12 @@ const rules = {
 interface Props {
   modelValue: boolean
   cube?:      CubeDefinition | null
+  details?:   CubeDetails | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  cube: null,
+  cube:    null,
+  details: null,
 })
 
 const emit = defineEmits<{
@@ -106,6 +131,8 @@ function emptyForm() {
     scope:       'Shared' as DefinitionScope,
     owner:       '',
     nonListable: false,
+    displayName: '',
+    description: '',
   }
 }
 
@@ -126,7 +153,14 @@ watch(
   ([open, cube]) => {
     if (open) {
       form.value = cube
-        ? { name: cube.name, scope: cube.scope, owner: cube.owner ?? '', nonListable: cube.nonListable }
+        ? {
+            name:        cube.name,
+            scope:       cube.scope,
+            owner:       cube.owner ?? '',
+            nonListable: cube.nonListable,
+            displayName: props.details?.displayName ?? '',
+            description: props.details?.description ?? '',
+          }
         : emptyForm()
     }
   },
@@ -155,6 +189,12 @@ async function save() {
         owner:       form.value.owner || null,
         nonListable: form.value.nonListable,
       })
+      // Anzeigename + Beschreibung via SetCubeConfiguration
+      await store.updateCubeDetails(
+        form.value.name,
+        form.value.displayName || null,
+        form.value.description || null,
+      )
     } else {
       await store.addCube({
         name:        form.value.name,

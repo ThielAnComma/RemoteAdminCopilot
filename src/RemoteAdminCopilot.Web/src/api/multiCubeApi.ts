@@ -1,4 +1,4 @@
-import { httpPost, httpPostForCube, soapPost } from './soapClient'
+import { httpPost, httpPostForCube, soapPost, soapPostForCube } from './soapClient'
 import { parseMultiCubeConfig } from '@/parser/multiCubeParser'
 import { buildEditBody } from './xmlBuilder'
 import type { MultiCubeConfig, CubeDetails } from '@/models'
@@ -58,6 +58,44 @@ export async function getCubeConfiguration(cubeName: string): Promise<CubeDetail
 // ─────────────────────────────────────────────────────────────────────────────
 // Schreiben
 // ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Aktualisiert Anzeigename und Beschreibung eines Datenraums via SetCubeConfiguration.
+ *
+ * SetCubeConfiguration erwartet ein vollständiges CubeConfiguration-Objekt.
+ * Felder die nicht übergeben werden bleiben auf dem Server unverändert – wir
+ * senden daher nur Name + DisplayName + Description.
+ *
+ * SOAP-Body:
+ *   <SetCubeConfiguration xmlns="http://www.comma-soft.com/CubeServer/Mapper">
+ *     <newConfiguration>
+ *       <Name   xmlns="http://www.comma-soft.com/CubeServer/Types">...</Name>
+ *       <DisplayName xmlns="...">...</DisplayName>
+ *       <Description xmlns="...">...</Description>
+ *     </newConfiguration>
+ *   </SetCubeConfiguration>
+ */
+export async function setCubeConfiguration(
+  cubeName: string,
+  displayName: string | null,
+  description: string | null,
+): Promise<void> {
+  const ns   = 'http://www.comma-soft.com/CubeServer/Types'
+  const esc  = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const tag  = (name: string, value: string | null) =>
+    value != null ? `<${name} xmlns="${ns}">${esc(value)}</${name}>` : ''
+
+  const body = `
+    <SetCubeConfiguration xmlns="http://www.comma-soft.com/CubeServer/Mapper">
+      <newConfiguration>
+        <Name xmlns="${ns}">${esc(cubeName)}</Name>
+        ${tag('DisplayName', displayName)}
+        ${tag('Description', description)}
+      </newConfiguration>
+    </SetCubeConfiguration>`
+
+  await soapPostForCube(cubeName, 'SetCubeConfiguration', body)
+}
 
 /**
  * Sendet eine oder mehrere Edit-Operationen an den Server.

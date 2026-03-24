@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getMultiCubeConfig, editMultiCubeConfig, getCubeConfiguration } from '@/api/multiCubeApi'
+import { getMultiCubeConfig, editMultiCubeConfig, getCubeConfiguration, setCubeConfiguration } from '@/api/multiCubeApi'
 import {
   buildMcsAddCube,
   buildMcsRemoveCube,
@@ -109,6 +109,29 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     await runEdit([buildMcsRemoveCube(cubeName, { silentlyIgnore })])
   }
 
+  /** Aktualisiert Anzeigename und Beschreibung eines Datenraums. */
+  async function updateCubeDetails(
+    cubeName: string,
+    displayName: string | null,
+    description: string | null,
+  ): Promise<void> {
+    saving.value = true
+    error.value  = null
+    try {
+      await setCubeConfiguration(cubeName, displayName, description)
+      // Lokal sofort aktualisieren – kein vollständiger Reload nötig
+      cubeDetails.value = {
+        ...cubeDetails.value,
+        [cubeName]: { displayName, description },
+      }
+    } catch (e) {
+      error.value = formatError(e)
+      throw e
+    } finally {
+      saving.value = false
+    }
+  }
+
   // ── Verbindungen ───────────────────────────────────────────────────────────
 
   async function addAssociation(
@@ -193,6 +216,7 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     reload,
     addCube,
     removeCube,
+    updateCubeDetails,
     addAssociation,
     removePhysicalAssociation,
     removeAssociation,

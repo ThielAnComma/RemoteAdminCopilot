@@ -21,25 +21,37 @@ export async function getMultiCubeConfig(): Promise<MultiCubeConfig> {
 /**
  * Ruft Anzeigename und Beschreibung eines einzelnen Datenraums ab.
  *
- * Die CubeConfiguration-XML hat die Struktur:
- *   <CubeConfiguration xmlns="http://www.comma-soft.com/CubeServer/Types">
- *     <Name>...</Name>
- *     <DisplayName>...</DisplayName>
- *     <Description>...</Description>
- *     ...
- *   </CubeConfiguration>
+ * Die HTTP-POST-Antwort des ASMX-Service ist gewrappt:
+ *   <GetCubeConfigurationResponse>
+ *     <GetCubeConfigurationResult>
+ *       <CubeConfiguration xmlns="http://www.comma-soft.com/CubeServer/Types">
+ *         <Name>...</Name>
+ *         <DisplayName>...</DisplayName>
+ *         <Description>...</Description>
+ *       </CubeConfiguration>
+ *     </GetCubeConfigurationResult>
+ *   </GetCubeConfigurationResponse>
+ *
+ * Deshalb suchen wir das <CubeConfiguration>-Element tiefer im Dokument.
  */
 export async function getCubeConfiguration(cubeName: string): Promise<CubeDetails> {
-  const doc  = await httpPostForCube(cubeName, 'GetCubeConfiguration')
-  const root = doc.documentElement
-  const text = (localName: string): string | null => {
-    const el = Array.from(root.children).find(e => e.localName === localName)
+  const doc = await httpPostForCube(cubeName, 'GetCubeConfiguration')
+
+  // Finde das CubeConfiguration-Element unabhängig von Namespace und Verschachtelung
+  const allElements  = Array.from(doc.getElementsByTagName('*'))
+  const configEl     = allElements.find(el => el.localName === 'CubeConfiguration') ?? null
+
+  if (!configEl) return { displayName: null, description: null }
+
+  const child = (localName: string): string | null => {
+    const el = Array.from(configEl.children).find(e => e.localName === localName)
     const v  = el?.textContent?.trim()
     return v || null
   }
+
   return {
-    displayName: text('DisplayName'),
-    description: text('Description'),
+    displayName: child('DisplayName'),
+    description: child('Description'),
   }
 }
 

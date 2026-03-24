@@ -55,6 +55,7 @@
         :items="tableItems"
         :headers="headers"
         :search="search"
+        :custom-filter="caseInsensitiveFilter"
         :loading="store.saving"
         loading-text="Änderung wird gespeichert…"
         no-data-text="Keine Datenräume vorhanden"
@@ -187,6 +188,13 @@ onMounted(() => {
 // ── Suche + kombinierte Tabellenzeilen ───────────────────────────────────────
 
 const search = ref('')
+
+/** Explizit case-insensitiv – null-Werte (noch nicht geladene Details) überspringen */
+function caseInsensitiveFilter(value: unknown, query: string): boolean {
+  if (!query) return true
+  if (value == null) return false
+  return String(value).toLowerCase().includes(query.toLowerCase())
+}
 
 const tableItems = computed(() =>
   store.cubes.map(cube => ({

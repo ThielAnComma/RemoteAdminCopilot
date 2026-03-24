@@ -215,7 +215,7 @@ Alternativ kann ein PowerShell-Skript `dist/` per `Robocopy` in ein separates II
 ## Umsetzungsschritte
 
 ### Phase 1 – Projektgerüst
-- [ ] Vue 3 + Vite + Vuetify 3 + Pinia + Axios via `npm create vue` / `npm create vuetify` anlegen
+- [x] Vue 3 + Vite + Vuetify 3 + Pinia + Axios via `npm create vue` / `npm create vuetify` anlegen
 - [ ] `tsconfig.json`, `vite.config.ts` konfigurieren
 - [ ] IIS Virtual Directory einrichten (zeigt auf `dist/`)
 - [ ] Windows Auth im IIS für das Virtual Directory aktivieren

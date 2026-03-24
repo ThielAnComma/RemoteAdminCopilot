@@ -10,6 +10,17 @@
         </p>
       </div>
       <v-spacer />
+      <v-text-field
+        v-model="search"
+        prepend-inner-icon="mdi-magnify"
+        label="Suchen…"
+        variant="outlined"
+        density="compact"
+        clearable
+        hide-details
+        style="max-width: 280px"
+        class="mr-3"
+      />
       <v-btn
         color="primary"
         prepend-icon="mdi-plus"
@@ -41,8 +52,9 @@
     <!-- ── Data table ─────────────────────────────────────────────────────── -->
     <v-card v-else variant="outlined">
       <v-data-table
-        :items="store.cubes"
+        :items="tableItems"
         :headers="headers"
+        :search="search"
         :loading="store.saving"
         loading-text="Änderung wird gespeichert…"
         no-data-text="Keine Datenräume vorhanden"
@@ -50,6 +62,23 @@
         density="comfortable"
         hover
       >
+        <!-- Anzeigename column: dash when empty -->
+        <template #item.displayName="{ item }">
+          <span v-if="item.displayName" class="text-body-2">{{ item.displayName }}</span>
+          <span v-else class="text-medium-emphasis">—</span>
+        </template>
+
+        <!-- Beschreibung column: truncated, dash when empty -->
+        <template #item.description="{ item }">
+          <span
+            v-if="item.description"
+            class="text-body-2 text-truncate d-inline-block"
+            style="max-width: 260px"
+            :title="item.description"
+          >{{ item.description }}</span>
+          <span v-else class="text-medium-emphasis">—</span>
+        </template>
+
         <!-- Scope column: colored chip -->
         <template #item.scope="{ item }">
           <v-chip
@@ -141,7 +170,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useMultiCubeStore } from '@/stores/multiCubeStore'
 import type { CubeDefinition, DefinitionScope } from '@/models'
 import DataSpaceDialog from '@/components/DataSpaceDialog.vue'
@@ -155,14 +184,28 @@ onMounted(() => {
   if (!store.isLoaded) store.load()
 })
 
+// ── Suche + kombinierte Tabellenzeilen ───────────────────────────────────────
+
+const search = ref('')
+
+const tableItems = computed(() =>
+  store.cubes.map(cube => ({
+    ...cube,
+    displayName: store.cubeDetails[cube.name]?.displayName ?? null,
+    description: store.cubeDetails[cube.name]?.description ?? null,
+  })),
+)
+
 // ── Table headers ─────────────────────────────────────────────────────────────
 
 const headers = [
-  { title: 'Name',        key: 'name',        sortable: true  },
-  { title: 'Scope',       key: 'scope',       sortable: true,  width: '120px' },
-  { title: 'Owner',       key: 'owner',       sortable: true  },
-  { title: 'NonListable', key: 'nonListable', sortable: true,  width: '120px', align: 'center' as const },
-  { title: '',            key: 'actions',     sortable: false, width: '96px',  align: 'end'    as const },
+  { title: 'Name',         key: 'name',        sortable: true  },
+  { title: 'Anzeigename',  key: 'displayName', sortable: true  },
+  { title: 'Beschreibung', key: 'description', sortable: true  },
+  { title: 'Scope',        key: 'scope',       sortable: true,  width: '120px' },
+  { title: 'Owner',        key: 'owner',       sortable: true  },
+  { title: 'NonListable',  key: 'nonListable', sortable: true,  width: '120px', align: 'center' as const },
+  { title: '',             key: 'actions',     sortable: false, width: '96px',  align: 'end'    as const },
 ]
 
 // ── Scope color helper ────────────────────────────────────────────────────────

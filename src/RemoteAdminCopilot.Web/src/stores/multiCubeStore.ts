@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getMultiCubeConfig, editMultiCubeConfig } from '@/api/multiCubeApi'
+import { getMultiCubeConfig, editMultiCubeConfig, getCubeConfiguration } from '@/api/multiCubeApi'
 import {
   buildMcsAddCube,
   buildMcsRemoveCube,
@@ -13,6 +13,7 @@ import { allAssociations } from '@/models'
 import type {
   MultiCubeConfig,
   CubeDefinition,
+  CubeDetails,
   AssociationDefinition,
   RegularPhysicalAssociation,
   CustomPhysicalAssociation,
@@ -27,6 +28,7 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
   const loading     = ref(false)
   const saving      = ref(false)
   const error       = ref<string | null>(null)
+  const cubeDetails = ref<Record<string, CubeDetails>>({})
 
   // ─── Getters ──────────────────────────────────────────────────────────────
 
@@ -60,11 +62,33 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     error.value   = null
     try {
       config.value = await getMultiCubeConfig()
+      // Details (Anzeigename, Beschreibung) im Hintergrund nachladen –
+      // kein Blockieren der Tabelle; Felder zeigen zunächst „—"
+      loadCubeDetails()
     } catch (e) {
       error.value = formatError(e)
     } finally {
       loading.value = false
     }
+  }
+
+  /** Lädt Anzeigename + Beschreibung aller Cubes parallel nach. */
+  async function loadCubeDetails(): Promise<void> {
+    const names = config.value?.cubes.map(c => c.name) ?? []
+    if (names.length === 0) return
+    const settled = await Promise.allSettled(
+      names.map(async name => {
+        const details = await getCubeConfiguration(name)
+        return { name, details } as const
+      }),
+    )
+    const map: Record<string, CubeDetails> = {}
+    for (const r of settled) {
+      if (r.status === 'fulfilled') {
+        map[r.value.name] = r.value.details
+      }
+    }
+    cubeDetails.value = map
   }
 
   /** Lädt die Konfiguration neu (z.B. nach einer Schreiboperation). */
@@ -156,6 +180,7 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     loading,
     saving,
     error,
+    cubeDetails,
     // Getters
     cubes,
     physicalAssociations,

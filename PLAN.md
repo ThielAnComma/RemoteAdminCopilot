@@ -234,9 +234,9 @@ Alternativ kann ein PowerShell-Skript `dist/` per `Robocopy` in ein separates II
 - [x] `multiCubeApi.ts`: `editMultiCubeConfig(operations[])` via SOAP 1.1
 
 ### Phase 4 – UI: Datenräume
-- [ ] `DataSpacesView.vue`: Vuetify `v-data-table` mit allen Cubes
-- [ ] `DataSpaceDialog.vue`: Anlegen / Bearbeiten (Name, Scope, Owner)
-- [ ] Löschen mit Bestätigungs-Dialog
+- [x] `DataSpacesView.vue`: Vuetify `v-data-table` mit allen Cubes
+- [x] `DataSpaceDialog.vue`: Anlegen / Bearbeiten (Name, Scope, Owner)
+- [x] Löschen mit Bestätigungs-Dialog (`ConfirmDialog.vue`)
 
 ### Phase 5 – UI: Verbindungen
 - [ ] `ConnectionsView.vue`: Tabelle mit allen Associations, Filter nach Typ

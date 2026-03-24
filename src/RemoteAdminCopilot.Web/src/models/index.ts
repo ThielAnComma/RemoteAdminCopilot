@@ -27,6 +27,15 @@ export interface MultiCubeProperty {
 // Datenräume
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Detail-Informationen zu einem einzelnen Datenraum.
+ * Werden per separatem GetCubeConfiguration-Request pro Cube abgerufen.
+ */
+export interface CubeDetails {
+  displayName: string | null
+  description: string | null
+}
+
 /** Entspricht C# CubeDefinition – XML: <Cube name="..." scope="..." ...> */
 export interface CubeDefinition {
   /** Eindeutiger Name – @XmlAttribute("name") */

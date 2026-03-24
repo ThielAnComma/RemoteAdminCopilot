@@ -204,7 +204,10 @@ async function save() {
       })
     }
     emit('saved')
-    close()
+    emit('update:modelValue', false) // Dialog schließen – direkt, nicht über close()
+  } catch {
+    // Fehler wird vom Store in store.error gesetzt und im View als Banner angezeigt.
+    // Dialog bleibt offen, damit der Nutzer den Fehler sieht.
   } finally {
     saving.value = false
   }

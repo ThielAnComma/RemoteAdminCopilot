@@ -11,6 +11,10 @@ export default defineConfig({
     globals: true,
     // Testdateien-Muster
     include: ['src/**/__tests__/**/*.test.ts'],
+    // TypeScript-Konfiguration für Tests (schließt __tests__-Ordner ein)
+    typecheck: {
+      tsconfig: './tsconfig.test.json',
+    },
     // Minimaler Coverage-Report (optional, kann mit --coverage aktiviert werden)
     coverage: {
       provider: 'v8',

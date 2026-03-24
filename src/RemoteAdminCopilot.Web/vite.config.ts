@@ -24,9 +24,14 @@ export default defineConfig(({ mode }) => {
       },
     },
 
-    // Build-Output direkt ins IIS-Verzeichnis (für Dev-Workflow: vite build --watch)
+    // Build-Output:
+    //   - Produktion: direkt in den IIS-Unterordner (kein separates Deploy-Skript nötig)
+    //   - Entwicklung (watch-Modus): ebenfalls direkt in IIS → Browser-Refresh genügt
     build: {
-      outDir: 'dist',
+      outDir:
+        mode === 'production'
+          ? 'D:/tfs/_Releases/Cube/R49/HF Dev/runtime/virtual directory/remoteadmin'
+          : 'dist',
       emptyOutDir: true,
       // Source Maps für einfacheres Debugging im Intranet
       sourcemap: mode !== 'production',

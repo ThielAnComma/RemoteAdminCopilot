@@ -173,7 +173,6 @@ watch(
 
 // ── Methods ─────────────────────────────────────────────────────────────────
 
-
 const store = useMultiCubeStore()
 
 async function save() {

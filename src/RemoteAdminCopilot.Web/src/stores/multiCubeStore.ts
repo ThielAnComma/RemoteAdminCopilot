@@ -94,7 +94,10 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
   /** Lädt Anzeigename + Beschreibung aller Cubes in Chunks von max. 5 parallelen Requests. */
   async function loadCubeDetails(): Promise<void> {
     const names = config.value?.cubes.map(c => c.name) ?? []
-    if (names.length === 0) return
+    if (names.length === 0) {
+      loadingDetails.value = false // NEW-05: defensiver Reset
+      return
+    }
 
     const CHUNK_SIZE = 5
     loadingDetails.value = true
@@ -116,16 +119,12 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
             console.warn('[multiCubeStore] getCubeConfiguration fehlgeschlagen:', r.reason)
           }
         }
+        // NEW-02: Nach jedem Chunk sofort sichtbar machen
+        cubeDetails.value = { ...map }
       }
     } finally {
-      cubeDetails.value = map
       loadingDetails.value = false
     }
-  }
-
-  /** Lädt die Konfiguration neu (z.B. nach einer Schreiboperation). */
-  async function reload(): Promise<void> {
-    await load()
   }
 
   // ── Datenräume ─────────────────────────────────────────────────────────────
@@ -253,7 +252,7 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     isLoaded,
     // Actions
     load,
-    reload,
+    loadCubeDetails,
     addCube,
     removeCube,
     updateCubeDetails,

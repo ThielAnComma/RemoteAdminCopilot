@@ -22,6 +22,15 @@
         class="mr-3"
       />
       <v-btn
+        icon="mdi-refresh"
+        variant="text"
+        :loading="store.loadingDetails"
+        :disabled="!store.isLoaded || store.loadingDetails"
+        title="Details neu laden"
+        class="mr-1"
+        @click="store.loadCubeDetails()"
+      />
+      <v-btn
         color="primary"
         prepend-icon="mdi-plus"
         variant="flat"

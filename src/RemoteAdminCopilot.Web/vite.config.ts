@@ -36,5 +36,10 @@ export default defineConfig(({ mode }) => {
       // Source Maps für einfacheres Debugging im Intranet
       sourcemap: mode !== 'production',
     },
+
+    // NEW-04: console.* + debugger-Statements in Production-Builds entfernen
+    esbuild: {
+      drop: mode === 'production' ? ['console', 'debugger'] : [],
+    },
   }
 })

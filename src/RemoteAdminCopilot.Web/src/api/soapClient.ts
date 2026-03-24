@@ -6,9 +6,14 @@ import axios, { type AxiosResponse } from 'axios'
  */
 const SOAP_BASE_URL = import.meta.env.VITE_SOAP_BASE_URL as string
 
-// FIX-07: Startup-Check – verhindert kryptische Fehler bei fehlender Konfiguration
-if (!SOAP_BASE_URL) {
-  throw new Error('[soapClient] VITE_SOAP_BASE_URL ist nicht konfiguriert. Bitte .env prüfen.')
+// FIX-07 / NEW-06: Startup-Check – verhindert kryptische Fehler bei fehlender/platzhalterhafter Konfiguration
+if (!SOAP_BASE_URL || SOAP_BASE_URL.includes('<') || SOAP_BASE_URL.includes('>')) {
+  throw new Error('[soapClient] VITE_SOAP_BASE_URL ist nicht konfiguriert. Bitte .env.local prüfen.')
+}
+
+// SEC-04: HTTPS-Warnung (Intranet: NTLM-Credentials über HTTP wären ein Sicherheitsrisiko)
+if (!SOAP_BASE_URL.startsWith('https://')) {
+  console.warn('[soapClient] VITE_SOAP_BASE_URL verwendet kein HTTPS – Credentials werden unverschlüsselt übertragen!')
 }
 
 const SOAP_NAMESPACE = 'http://www.comma-soft.com/CubeServer/Mapper'

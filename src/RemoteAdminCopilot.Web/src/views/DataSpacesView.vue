@@ -1,17 +1,231 @@
 <template>
-  <div>
-    <v-row class="mb-4" align="center">
-      <v-col>
-        <h1 class="text-h5">Datenräume</h1>
-      </v-col>
-    </v-row>
+  <v-container fluid class="pa-4">
 
-    <v-alert type="info" variant="tonal">
-      Noch nicht implementiert – folgt in Phase 4.
+    <!-- ── Toolbar ─────────────────────────────────────────────────────────── -->
+    <div class="d-flex align-center mb-4">
+      <div>
+        <h1 class="text-h5 font-weight-medium">Datenräume</h1>
+        <p class="text-body-2 text-medium-emphasis mb-0">
+          Verwaltung der MultiCube-Datenräume (CubeDefinitions)
+        </p>
+      </div>
+      <v-spacer />
+      <v-btn
+        color="primary"
+        prepend-icon="mdi-plus"
+        variant="flat"
+        :disabled="store.loading"
+        @click="openCreate"
+      >
+        Neuer Datenraum
+      </v-btn>
+    </div>
+
+    <!-- ── Error banner ───────────────────────────────────────────────────── -->
+    <v-alert
+      v-if="store.error"
+      type="error"
+      variant="tonal"
+      closable
+      class="mb-4"
+      @click:close="clearError"
+    >
+      {{ store.error }}
     </v-alert>
-  </div>
+
+    <!-- ── Loading skeleton ───────────────────────────────────────────────── -->
+    <template v-if="store.loading && !store.isLoaded">
+      <v-skeleton-loader type="table-heading, table-row-divider@8" />
+    </template>
+
+    <!-- ── Data table ─────────────────────────────────────────────────────── -->
+    <v-card v-else variant="outlined">
+      <v-data-table
+        :items="store.cubes"
+        :headers="headers"
+        :loading="store.saving"
+        loading-text="Änderung wird gespeichert…"
+        no-data-text="Keine Datenräume vorhanden"
+        item-value="name"
+        density="comfortable"
+        hover
+      >
+        <!-- Scope column: colored chip -->
+        <template #item.scope="{ item }">
+          <v-chip
+            :color="scopeColor(item.scope)"
+            size="small"
+            label
+          >
+            {{ item.scope }}
+          </v-chip>
+        </template>
+
+        <!-- Owner column: dash when empty -->
+        <template #item.owner="{ item }">
+          <span v-if="item.owner" class="text-body-2">{{ item.owner }}</span>
+          <span v-else class="text-medium-emphasis">—</span>
+        </template>
+
+        <!-- NonListable column: icon -->
+        <template #item.nonListable="{ item }">
+          <v-icon
+            v-if="item.nonListable"
+            color="warning"
+            icon="mdi-eye-off-outline"
+            size="small"
+            title="NonListable"
+          />
+          <v-icon
+            v-else
+            color="success"
+            icon="mdi-eye-outline"
+            size="small"
+            title="Listable"
+          />
+        </template>
+
+        <!-- Actions column -->
+        <template #item.actions="{ item }">
+          <div class="d-flex ga-1 justify-end">
+            <v-btn
+              icon="mdi-pencil-outline"
+              variant="text"
+              size="small"
+              density="comfortable"
+              title="Bearbeiten"
+              @click="openEdit(item)"
+            />
+            <v-btn
+              icon="mdi-delete-outline"
+              variant="text"
+              size="small"
+              density="comfortable"
+              color="error"
+              title="Löschen"
+              @click="confirmDelete(item)"
+            />
+          </div>
+        </template>
+      </v-data-table>
+    </v-card>
+
+    <!-- ── Create / Edit dialog ───────────────────────────────────────────── -->
+    <DataSpaceDialog
+      v-model="dialogOpen"
+      :cube="editTarget"
+      @saved="onSaved"
+    />
+
+    <!-- ── Delete confirmation ────────────────────────────────────────────── -->
+    <ConfirmDialog
+      ref="confirmDialogRef"
+      title="Datenraum löschen"
+      :message="`Datenraum '${deleteTarget?.name}' wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.`"
+      :confirmLabel="'Löschen'"
+      icon="mdi-delete-alert-outline"
+      @confirmed="executeDelete"
+    />
+
+    <!-- ── Success snackbar ───────────────────────────────────────────────── -->
+    <v-snackbar
+      v-model="snackbar"
+      :timeout="3000"
+      color="success"
+    >
+      <v-icon icon="mdi-check-circle-outline" class="mr-2" />
+      {{ snackbarText }}
+    </v-snackbar>
+
+  </v-container>
 </template>
 
 <script setup lang="ts">
-// Platzhalter
+import { ref, onMounted } from 'vue'
+import { useMultiCubeStore } from '@/stores/multiCubeStore'
+import type { CubeDefinition, DefinitionScope } from '@/models'
+import DataSpaceDialog from '@/components/DataSpaceDialog.vue'
+import ConfirmDialog   from '@/components/ConfirmDialog.vue'
+
+// ── Store ────────────────────────────────────────────────────────────────────
+
+const store = useMultiCubeStore()
+
+onMounted(() => {
+  if (!store.isLoaded) store.load()
+})
+
+// ── Table headers ─────────────────────────────────────────────────────────────
+
+const headers = [
+  { title: 'Name',        key: 'name',        sortable: true  },
+  { title: 'Scope',       key: 'scope',       sortable: true,  width: '120px' },
+  { title: 'Owner',       key: 'owner',       sortable: true  },
+  { title: 'NonListable', key: 'nonListable', sortable: true,  width: '120px', align: 'center' as const },
+  { title: '',            key: 'actions',     sortable: false, width: '96px',  align: 'end'    as const },
+]
+
+// ── Scope color helper ────────────────────────────────────────────────────────
+
+function scopeColor(scope: DefinitionScope): string {
+  switch (scope) {
+    case 'System':  return 'blue-grey'
+    case 'Private': return 'deep-purple'
+    case 'Shared':  return 'teal'
+    default:        return 'grey'
+  }
+}
+
+// ── Create / Edit dialog ──────────────────────────────────────────────────────
+
+const dialogOpen = ref(false)
+const editTarget = ref<CubeDefinition | null>(null)
+
+function openCreate() {
+  editTarget.value = null
+  dialogOpen.value = true
+}
+
+function openEdit(cube: CubeDefinition) {
+  editTarget.value = cube
+  dialogOpen.value = true
+}
+
+function onSaved() {
+  showSnackbar(editTarget.value ? 'Datenraum gespeichert.' : 'Datenraum angelegt.')
+}
+
+// ── Delete ────────────────────────────────────────────────────────────────────
+
+const confirmDialogRef = ref<InstanceType<typeof ConfirmDialog> | null>(null)
+const deleteTarget     = ref<CubeDefinition | null>(null)
+
+function confirmDelete(cube: CubeDefinition) {
+  deleteTarget.value = cube
+  confirmDialogRef.value?.open()
+}
+
+async function executeDelete() {
+  if (!deleteTarget.value) return
+  const name = deleteTarget.value.name
+  await store.removeCube(name)
+  if (!store.error) showSnackbar(`Datenraum „${name}" gelöscht.`)
+  deleteTarget.value = null
+}
+
+// ── Error handling ────────────────────────────────────────────────────────────
+
+function clearError() {
+  store.error = null
+}
+
+// ── Snackbar ─────────────────────────────────────────────────────────────────
+
+const snackbar     = ref(false)
+const snackbarText = ref('')
+
+function showSnackbar(text: string) {
+  snackbarText.value = text
+  snackbar.value     = true
+}
 </script>

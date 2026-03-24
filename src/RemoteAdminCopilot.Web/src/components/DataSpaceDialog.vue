@@ -178,18 +178,26 @@ async function save() {
   saving.value = true
   try {
     if (isEditMode.value) {
-      // Edit mode – only owner and nonListable can change after creation.
-      // Simplest approach: remove + re-add with new values.
-      // The store currently only has addCube / removeCube – we re-create.
-      // TODO: if the service supports a dedicated update operation, use that instead.
-      await store.removeCube(form.value.name)
-      await store.addCube({
-        name:        form.value.name,
-        scope:       form.value.scope,
-        owner:       form.value.owner || null,
-        nonListable: form.value.nonListable,
-      })
-      // Anzeigename + Beschreibung via SetCubeConfiguration
+      // Strukturelle Felder (scope, owner, nonListable) geändert?
+      // Nur dann remove+re-add – das ist die einzige Möglichkeit diese zu ändern.
+      const structuralChanged =
+        form.value.scope !== props.cube!.scope ||
+        (form.value.owner || null) !== props.cube!.owner ||
+        form.value.nonListable !== props.cube!.nonListable
+
+      if (structuralChanged) {
+        await store.removeCube(form.value.name)
+        await store.addCube({
+          name:        form.value.name,
+          scope:       form.value.scope,
+          owner:       form.value.owner || null,
+          nonListable: form.value.nonListable,
+        })
+      }
+
+      // Anzeigename + Beschreibung immer via SetCubeConfiguration aktualisieren.
+      // Wird NACH dem strukturellen Edit aufgerufen, damit keine Race Condition
+      // mit dem runEdit-internen reloadConfig entsteht.
       await store.updateCubeDetails(
         form.value.name,
         form.value.displayName || null,
@@ -204,10 +212,10 @@ async function save() {
       })
     }
     emit('saved')
-    emit('update:modelValue', false) // Dialog schließen – direkt, nicht über close()
-  } catch {
-    // Fehler wird vom Store in store.error gesetzt und im View als Banner angezeigt.
-    // Dialog bleibt offen, damit der Nutzer den Fehler sieht.
+    emit('update:modelValue', false)
+  } catch (e) {
+    // store.error wurde bereits vom Store gesetzt und erscheint als Banner in der View
+    console.error('[DataSpaceDialog] save() fehlgeschlagen:', e)
   } finally {
     saving.value = false
   }

@@ -56,7 +56,7 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
 
   // ─── Actions ──────────────────────────────────────────────────────────────
 
-  /** Lädt die gesamte Konfiguration vom Server. */
+  /** Lädt die gesamte Konfiguration vom Server (inkl. Details). */
   async function load(): Promise<void> {
     loading.value = true
     error.value   = null
@@ -65,6 +65,23 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
       // Details (Anzeigename, Beschreibung) im Hintergrund nachladen –
       // kein Blockieren der Tabelle; Felder zeigen zunächst „—"
       loadCubeDetails()
+    } catch (e) {
+      error.value = formatError(e)
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /**
+   * Lädt nur die MultiCube-Konfiguration neu, OHNE cubeDetails zu überschreiben.
+   * Wird nach Schreiboperationen verwendet, damit laufende oder bereits gesetzte
+   * Detail-Werte nicht durch einen parallelen Hintergrund-Fetch überschrieben werden.
+   */
+  async function reloadConfig(): Promise<void> {
+    loading.value = true
+    error.value   = null
+    try {
+      config.value = await getMultiCubeConfig()
     } catch (e) {
       error.value = formatError(e)
     } finally {
@@ -86,6 +103,8 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
     for (const r of settled) {
       if (r.status === 'fulfilled') {
         map[r.value.name] = r.value.details
+      } else {
+        console.warn('[multiCubeStore] getCubeConfiguration fehlgeschlagen:', r.reason)
       }
     }
     cubeDetails.value = map
@@ -174,14 +193,16 @@ export const useMultiCubeStore = defineStore('multiCube', () => {
   // ─── Internes ─────────────────────────────────────────────────────────────
 
   /**
-   * Sendet Edit-Operationen und lädt die Konfiguration danach neu.
+   * Sendet Edit-Operationen und lädt danach nur die Cube-Liste neu –
+   * bewusst OHNE loadCubeDetails, um laufende Detail-Fetches nicht
+   * mit veralteten Serverdaten zu überschreiben.
    */
   async function runEdit(operations: string[]): Promise<void> {
     saving.value = true
     error.value  = null
     try {
       await editMultiCubeConfig(operations)
-      await reload()
+      await reloadConfig()
     } catch (e) {
       error.value = formatError(e)
       throw e // Weitergabe an die UI für spezifische Fehlerbehandlung

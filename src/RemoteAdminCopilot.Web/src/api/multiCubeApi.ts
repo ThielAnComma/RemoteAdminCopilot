@@ -80,15 +80,14 @@ export async function setCubeConfiguration(
   displayName: string | null,
   description: string | null,
 ): Promise<void> {
-  const ns   = 'http://www.comma-soft.com/CubeServer/Types'
-  const esc  = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  const tag  = (name: string, value: string | null) =>
-    value != null ? `<${name} xmlns="${ns}">${esc(value)}</${name}>` : ''
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const tag = (name: string, value: string | null) =>
+    value != null ? `<${name}>${esc(value)}</${name}>` : `<${name}/>`
 
   const body = `
     <SetCubeConfiguration xmlns="http://www.comma-soft.com/CubeServer/Mapper">
       <newConfiguration>
-        <Name xmlns="${ns}">${esc(cubeName)}</Name>
+        <Name>${esc(cubeName)}</Name>
         ${tag('DisplayName', displayName)}
         ${tag('Description', description)}
       </newConfiguration>

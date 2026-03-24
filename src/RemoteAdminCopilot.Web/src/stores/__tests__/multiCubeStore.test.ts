@@ -8,8 +8,10 @@ import type { MultiCubeConfig } from '@/models'
 // ─────────────────────────────────────────────────────────────────────────────
 
 vi.mock('@/api/multiCubeApi', () => ({
-  getMultiCubeConfig: vi.fn(),
-  editMultiCubeConfig: vi.fn(),
+  getMultiCubeConfig:    vi.fn(),
+  editMultiCubeConfig:   vi.fn(),
+  getCubeConfiguration:  vi.fn().mockResolvedValue({ displayName: null, description: null }),
+  setCubeConfiguration:  vi.fn(),
 }))
 
 // Nach dem Mock importieren, damit vi.fn() greift

@@ -217,7 +217,10 @@ Alternativ kann ein PowerShell-Skript `dist/` per `Robocopy` in ein separates II
 ### Phase 1 – Projektgerüst
 - [x] Vue 3 + Vite + Vuetify 3 + Pinia + Axios via `npm create vue` / `npm create vuetify` anlegen
 - [x] `tsconfig.json`, `vite.config.ts` konfigurieren
-- [ ] IIS Virtual Directory einrichten (zeigt auf `dist/`)
+- [x] IIS Virtual Directory einrichten
+  - Kein eigenes Virtual Directory nötig – Vue-App als statischer Unterordner unter bestehendem `/InfoneaCubeServer/`
+  - Build-Output: `D:\tfs\_Releases\Cube\R49\HF Dev\runtime\virtual directory\remoteadmin\`
+  - Erreichbar unter: `https://nbthielan04.comma-soft.net/InfoneaCubeServer/remoteadmin/`
 - [ ] Windows Auth im IIS für das Virtual Directory aktivieren
 
 ### Phase 2 – Datenzugriff

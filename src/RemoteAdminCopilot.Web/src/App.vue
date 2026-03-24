@@ -79,7 +79,7 @@ import { horizonColors } from '@/plugins/vuetify'
 .ra-appbar .v-toolbar__content {
   background-image: url('/applicationHeaderBackgroundRight.png');
   background-position: right top;
-  background-size: auto 100%; /* responsiv: Breite proportional zur 40px-Höhe */
+  background-size: 640px 425px;
   background-repeat: no-repeat;
 }
 </style>

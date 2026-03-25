@@ -137,34 +137,46 @@ describe('xmlBuilder', () => {
 
   describe('buildMcsAddCube', () => {
     it('erzeugt ein McsAddCube-Element', () => {
-      const xml = buildMcsAddCube({ name: 'MyCube', scope: 'System', owner: null, nonListable: false })
+      const xml = buildMcsAddCube({ name: 'MyCube', scope: 'System', owner: null, nonListable: false, directory: null })
       expect(rootOf(xml).localName).toBe('McsAddCube')
     })
 
     it('setzt den Cube-Namen korrekt', () => {
-      const xml = buildMcsAddCube({ name: 'Sales', scope: 'System', owner: null, nonListable: false })
+      const xml = buildMcsAddCube({ name: 'Sales', scope: 'System', owner: null, nonListable: false, directory: null })
       const cube = rootOf(xml).querySelector('Cube')
       expect(cube?.getAttribute('name')).toBe('Sales')
     })
 
     it('setzt das owner-Attribut wenn vorhanden', () => {
-      const xml = buildMcsAddCube({ name: 'X', scope: 'System', owner: 'admin', nonListable: false })
+      const xml = buildMcsAddCube({ name: 'X', scope: 'System', owner: 'admin', nonListable: false, directory: null })
       const cube = rootOf(xml).querySelector('Cube')
       expect(cube?.getAttribute('owner')).toBe('admin')
     })
 
+    it('setzt das directory-Attribut wenn angegeben', () => {
+      const xml = buildMcsAddCube({ name: 'X', scope: 'System', owner: null, nonListable: false, directory: 'C:\\Windows\\Temp' })
+      const cube = rootOf(xml).querySelector('Cube')
+      expect(cube?.getAttribute('directory')).toBe('C:\\Windows\\Temp')
+    })
+
+    it('l\u00e4sst directory-Attribut weg wenn null', () => {
+      const xml = buildMcsAddCube({ name: 'X', scope: 'System', owner: null, nonListable: false, directory: null })
+      const cube = rootOf(xml).querySelector('Cube')
+      expect(cube?.getAttribute('directory')).toBeNull()
+    })
+
     it('setzt SilentlyOverWriteExistingCube auf false als Standard', () => {
-      const xml = buildMcsAddCube({ name: 'X', scope: 'System', owner: null, nonListable: false })
+      const xml = buildMcsAddCube({ name: 'X', scope: 'System', owner: null, nonListable: false, directory: null })
       expect(childText(rootOf(xml), 'SilentlyOverWriteExistingCube')).toBe('false')
     })
 
     it('setzt AddToDefaultSolution auf true als Standard', () => {
-      const xml = buildMcsAddCube({ name: 'X', scope: 'System', owner: null, nonListable: false })
+      const xml = buildMcsAddCube({ name: 'X', scope: 'System', owner: null, nonListable: false, directory: null })
       expect(childText(rootOf(xml), 'AddToDefaultSolution')).toBe('true')
     })
 
     it('escapet Sonderzeichen im Namen', () => {
-      const xml = buildMcsAddCube({ name: 'A & B <Test>', scope: 'System', owner: null, nonListable: false })
+      const xml = buildMcsAddCube({ name: 'A & B <Test>', scope: 'System', owner: null, nonListable: false, directory: null })
       // Gültiges XML (kein Parsefehler)
       const doc = parseXml(xml)
       expect(doc.querySelector('parseerror')).toBeNull()

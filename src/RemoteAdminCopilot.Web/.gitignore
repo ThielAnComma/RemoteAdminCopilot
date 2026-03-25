@@ -11,6 +11,7 @@ dist/
 
 # Playwright E2E
 playwright-report/
+playwright-report-real/
 test-results/
 e2e-dist/
 .playwright/

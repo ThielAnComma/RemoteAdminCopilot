@@ -24,12 +24,13 @@ export function buildEditBody(operations: string[]): string {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function buildMcsAddCube(
-  cube: Pick<CubeDefinition, 'name' | 'scope' | 'owner' | 'nonListable'>,
+  cube: Pick<CubeDefinition, 'name' | 'scope' | 'owner' | 'nonListable' | 'directory'>,
   opts: { silentlyOverwrite?: boolean; addToDefaultSolution?: boolean } = {},
 ): string {
   return `<McsAddCube>
   <Cube name="${esc(cube.name)}"
         scope="${esc(cube.scope)}"
+        ${cube.directory ? `directory="${esc(cube.directory)}"` : ''}
         ${cube.owner ? `owner="${esc(cube.owner)}"` : ''}
         non-listable="${cube.nonListable}" />
   <SilentlyOverWriteExistingCube>${opts.silentlyOverwrite ?? false}</SilentlyOverWriteExistingCube>

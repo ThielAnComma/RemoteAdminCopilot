@@ -62,6 +62,7 @@ function parseCubes(root: Element): CubeDefinition[] {
     scope:       (el.getAttribute('scope') ?? 'System') as DefinitionScope,
     owner:       el.getAttribute('owner'),
     nonListable: el.getAttribute('non-listable') === 'true',
+    directory:   el.getAttribute('directory'),
     userData:    parseUserData(el),
   }))
 }

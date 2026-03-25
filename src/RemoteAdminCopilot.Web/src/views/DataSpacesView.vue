@@ -117,6 +117,17 @@
           <span v-else class="text-medium-emphasis">—</span>
         </template>
 
+        <!-- Verzeichnis column: truncated with tooltip -->
+        <template #item.directory="{ item }">
+          <span
+            v-if="item.directory"
+            class="text-body-2 text-truncate d-inline-block"
+            style="max-width: 220px"
+            :title="item.directory"
+          >{{ item.directory }}</span>
+          <span v-else class="text-medium-emphasis">—</span>
+        </template>
+
         <!-- NonListable column: icon -->
         <template #item.nonListable="{ item }">
           <v-icon
@@ -226,6 +237,7 @@ const headers = [
   { title: 'Beschreibung', key: 'description', sortable: true  },
   { title: 'Scope',        key: 'scope',       sortable: true,  width: '120px' },
   { title: 'Owner',        key: 'owner',       sortable: true  },
+  { title: 'Verzeichnis',  key: 'directory',   sortable: true  },
   { title: 'NonListable',  key: 'nonListable', sortable: true,  width: '120px', align: 'center' as const },
   { title: '',             key: 'actions',     sortable: false, width: '96px',  align: 'end'    as const },
 ]

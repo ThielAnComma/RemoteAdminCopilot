@@ -41,6 +41,7 @@ export class DataSpacesPage {
   readonly nameInput:           Locator
   readonly scopeCombobox:       Locator
   readonly ownerInput:          Locator
+  readonly directoryInput:      Locator
   readonly displayNameInput:    Locator
   readonly descriptionTextarea: Locator
   readonly cancelBtn:           Locator
@@ -63,7 +64,7 @@ export class DataSpacesPage {
     // Tabelle
     this.tableCard  = page.locator('.v-card:has(.v-data-table)')
     this.tableBody  = page.locator('.v-data-table tbody')
-    this.noDataText = page.getByText('Keine Datenräume vorhanden')
+    this.noDataText = page.locator('.v-data-table td').getByText('Keine Datenräume vorhanden')
 
     // Fehler-Banner – erstes .v-btn darin ist der Schließen-Button
     this.errorAlert    = page.locator('.v-alert')
@@ -78,6 +79,7 @@ export class DataSpacesPage {
     this.nameInput           = page.locator('.v-dialog').getByLabel('Name', { exact: true })
     this.scopeCombobox       = page.locator('.v-dialog').getByLabel('Scope')
     this.ownerInput          = page.locator('.v-dialog').getByLabel('Owner')
+    this.directoryInput      = page.locator('.v-dialog').getByLabel('Verzeichnis')
     this.displayNameInput    = page.locator('.v-dialog').getByLabel('Anzeigename')
     this.descriptionTextarea = page.locator('.v-dialog').getByLabel('Beschreibung')
     this.cancelBtn           = page.locator('.v-dialog').getByRole('button', { name: 'Abbrechen' })
@@ -93,27 +95,49 @@ export class DataSpacesPage {
   // ── Navigation ────────────────────────────────────────────────────────────
 
   async goto(): Promise<void> {
-    await this.page.goto('/#/dataspaces')
+    // Kein führendes '/' – '#/dataspaces' ist ein reines Fragment und wird
+    // von Playwright relativ zur baseURL aufgelöst (new URL('#/dataspaces', baseURL)).
+    // Damit funktioniert das sowohl mit http://localhost:5173 (Mock-Tests) als
+    // auch mit https://host/InfoneaCubeServer/remoteadmin/ (Real-Server-Tests).
+    await this.page.goto('#/dataspaces')
   }
 
   // ── Warte-Helfer ──────────────────────────────────────────────────────────
 
   /** Wartet, bis die Datentabelle sichtbar ist (GetMultiCubeConfiguration abgeschlossen). */
-  async waitForTable(): Promise<void> {
-    await this.tableCard.waitFor({ state: 'visible', timeout: 10_000 })
+  async waitForTable(timeout = 10_000): Promise<void> {
+    await this.tableCard.waitFor({ state: 'visible', timeout })
   }
 
   /** Wartet, bis alle Skeleton-Loader aus den Detailspalten verschwunden sind. */
-  async waitForDetails(): Promise<void> {
+  async waitForDetails(timeout = 10_000): Promise<void> {
     // Skeleton-Loader sind vorhanden während loadingDetails=true
     const skeletons = this.page.locator('.v-data-table .v-skeleton-loader')
-    await skeletons.first().waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {
+    await skeletons.first().waitFor({ state: 'hidden', timeout }).catch(() => {
       // Keine Skeletons vorhanden → Details bereits geladen oder keine Cubes
     })
   }
 
   // ── Tabellen-Helfer ───────────────────────────────────────────────────────
+  /**
+   * Filtert die Tabelle über das Suchfeld.
+   *
+   * WICHTIG für Real-Server-Tests: Vuetify paginiert standardmäßig auf 10 Einträge
+   * pro Seite. Ein neu angelegter Cube kann je nach alphabetischer Reihenfolge und
+   * Gesamtanzahl auf einer späteren Seite liegen. Durch Vorfiltern mit dem Cube-Namen
+   * wird er unabhängig von Seite und Position sofort sichtbar.
+   */
+  async filterByName(term: string): Promise<void> {
+    await this.searchInput.fill(term)
+    // Kurze Pause damit Vuetifys client-seitiger Filter greift
+    await this.page.waitForTimeout(300)
+  }
 
+  /** Setzt das Suchfeld zurück (zeigt wieder alle Einträge). */
+  async clearFilter(): Promise<void> {
+    await this.searchInput.clear()
+    await this.page.waitForTimeout(300)
+  }
   /** Gibt die Tabellenzeile für einen bestimmten Cube zurück. */
   row(cubeName: string): Locator {
     return this.tableBody.locator('tr').filter({ hasText: cubeName })

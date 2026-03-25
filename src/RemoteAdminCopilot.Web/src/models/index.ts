@@ -46,6 +46,12 @@ export interface CubeDefinition {
   owner: string | null
   /** @XmlAttribute("non-listable") */
   nonListable: boolean
+  /**
+   * Pfad zum Datenraumverzeichnis auf dem Server – @XmlAttribute("directory").
+   * Pflichtfeld beim Anlegen (McsAddCube); wird vom Server in GetMultiCubeConfiguration
+   * zurückgeliefert, falls konfiguriert.
+   */
+  directory: string | null
   userData: MultiCubeProperty[]
 }
 

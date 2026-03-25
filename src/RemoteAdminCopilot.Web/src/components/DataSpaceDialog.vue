@@ -51,6 +51,27 @@
             density="comfortable"
           />
 
+          <!-- Verzeichnis -->
+          <v-text-field
+            v-model="form.directory"
+            label="Verzeichnis"
+            :rules="isEditMode ? [] : [rules.required]"
+            hint="Pfad zum Datenraumverzeichnis auf dem Server (z. B. C:\Windows\Temp)"
+            persistent-hint
+            class="mb-2 mt-4"
+          >
+            <template v-if="canUseFolderPicker" #append-inner>
+              <v-btn
+                icon="mdi-folder-open-outline"
+                variant="text"
+                size="small"
+                density="compact"
+                title="Ordner auswählen"
+                @click.stop="pickDirectory"
+              />
+            </template>
+          </v-text-field>
+
           <!-- Anzeigename + Beschreibung: nur im Edit-Modus via SetCubeConfiguration -->
           <template v-if="isEditMode">
             <v-divider class="my-4" />
@@ -100,6 +121,33 @@ import type { CubeDefinition, CubeDetails, DefinitionScope } from '@/models'
 const SCOPE_OPTIONS: DefinitionScope[] = ['System', 'Private', 'Shared']
 const scopeItems = SCOPE_OPTIONS.map(s => ({ title: s, value: s }))
 
+/** Standard-Verzeichnis aus der Umgebung; Fallback: Windows-Temp-Ordner */
+const DEFAULT_CUBE_DIRECTORY = import.meta.env.VITE_DEFAULT_CUBE_DIRECTORY || 'C:\\Windows\\Temp'
+
+/** True wenn die File System Access API im Browser verfügbar ist. */
+const canUseFolderPicker = typeof window !== 'undefined' && 'showDirectoryPicker' in window
+
+/**
+ * Öffnet den nativen Ordner-Picker (File System Access API).
+ * Der Picker liefert nur den Ordnernamen (kein vollständiger Pfad aus
+ * Sicherheitsgründen des Browsers). Der Name wird an den bereits
+ * eingegebenen Elternpfad angehängt.
+ */
+async function pickDirectory(): Promise<void> {
+  try {
+    // @ts-expect-error – showDirectoryPicker ist noch nicht in allen TS-Libs enthalten
+    const handle = await window.showDirectoryPicker({ mode: 'read' })
+    const folderName: string = handle.name
+    const current = form.value.directory.trimEnd()
+    const sep = current.includes('\\') ? '\\' : '/'
+    const lastSep = Math.max(current.lastIndexOf('\\'), current.lastIndexOf('/'))
+    const parent = lastSep >= 0 ? current.slice(0, lastSep) : current
+    form.value.directory = parent ? `${parent}${sep}${folderName}` : folderName
+  } catch {
+    // Abgebrochen vom Nutzer oder nicht unterstützt
+  }
+}
+
 const rules = {
   required: (v: unknown) => !!v || 'Pflichtfeld',
   noSpaces:  (v: string) => !/\s/.test(v) || 'Keine Leerzeichen erlaubt',
@@ -136,6 +184,7 @@ function emptyForm() {
     scope:       'Shared' as DefinitionScope,
     owner:       '',
     nonListable: false,
+    directory:   DEFAULT_CUBE_DIRECTORY,
     displayName: '',
     description: '',
   }
@@ -163,6 +212,7 @@ watch(
             scope:       cube.scope,
             owner:       cube.owner ?? '',
             nonListable: cube.nonListable,
+            directory:   cube.directory ?? '',
             displayName: props.details?.displayName ?? '',
             description: props.details?.description ?? '',
           }
@@ -189,6 +239,7 @@ async function save() {
         form.value.owner || null,
         form.value.displayName || null,
         form.value.description || null,
+        form.value.directory || null,
       )
     } else {
       await store.addCube({
@@ -196,6 +247,7 @@ async function save() {
         scope:       form.value.scope,
         owner:       form.value.owner || null,
         nonListable: form.value.nonListable,
+        directory:   form.value.directory || null,
       })
     }
     emit('saved')

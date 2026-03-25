@@ -9,6 +9,12 @@ interface ImportMetaEnv {
   readonly VITE_APP_BASE: string
   /** Vollständige URL des AdminService-Endpunkts */
   readonly VITE_SOAP_BASE_URL: string
+  /**
+   * Standard-Verzeichnis für neue Datenräume auf dem Server.
+   * Wenn leer oder nicht gesetzt, wird 'C:\Windows\Temp' als Fallback verwendet.
+   * In .env.local setzen: VITE_DEFAULT_CUBE_DIRECTORY=D:\CubeData
+   */
+  readonly VITE_DEFAULT_CUBE_DIRECTORY: string
 }
 
 interface ImportMeta {

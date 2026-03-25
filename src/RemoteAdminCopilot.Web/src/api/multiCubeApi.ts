@@ -69,6 +69,7 @@ export async function setCubeConfiguration(
   owner: string | null,
   displayName: string | null,
   description: string | null,
+  directory: string | null = null,
 ): Promise<void> {
   const tag = (name: string, value: string | null) =>
     value != null ? `<${name}>${esc(value)}</${name}>` : `<${name}/>`
@@ -80,6 +81,7 @@ export async function setCubeConfiguration(
         ${tag('Owner', owner)}
         ${tag('DisplayName', displayName)}
         ${tag('Description', description)}
+        ${directory != null ? tag('Directory', directory) : ''}
       </newConfiguration>
     </SetCubeConfiguration>`
 
